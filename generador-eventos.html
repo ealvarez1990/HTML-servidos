@@ -14,6 +14,7 @@
       --primary: #3b82f6;
       --primary-hover: #2563eb;
       --success: #10b981;
+      --danger: #f87171;
       --code-bg: #090d16;
     }
 
@@ -95,6 +96,10 @@
       border-color: var(--primary);
     }
 
+    input[readonly] {
+      color: var(--text-muted);
+    }
+
     ::-webkit-calendar-picker-indicator {
       filter: invert(1);
       cursor: pointer;
@@ -106,13 +111,13 @@
       gap: 1rem;
     }
 
-    .checkbox-group {
+    .radio-group {
       display: flex;
       flex-wrap: wrap;
       gap: 0.75rem;
     }
 
-    .checkbox-pill {
+    .radio-pill {
       display: flex;
       align-items: center;
       gap: 0.4rem;
@@ -126,14 +131,20 @@
       transition: all 0.2s;
     }
 
-    .checkbox-pill:has(input:checked) {
+    .radio-pill:has(input:checked) {
       border-color: var(--primary);
       background-color: rgba(59, 130, 246, 0.15);
       color: #60a5fa;
     }
 
-    .checkbox-pill input {
+    .radio-pill input {
       accent-color: var(--primary);
+    }
+
+    .hint {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      line-height: 1.4;
     }
 
     .output-box {
@@ -158,10 +169,26 @@
       min-height: 280px;
     }
 
-    .btn-copy {
-      margin-top: 1rem;
-      background-color: var(--primary);
-      color: white;
+    .validation {
+      min-height: 1.25rem;
+      margin-top: 0.75rem;
+      color: var(--danger);
+      font-size: 0.875rem;
+      line-height: 1.4;
+    }
+
+    .validation.ok {
+      color: var(--success);
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+    }
+
+    .btn {
       border: none;
       border-radius: 8px;
       padding: 0.75rem 1rem;
@@ -172,15 +199,35 @@
       align-items: center;
       justify-content: center;
       gap: 0.5rem;
-      transition: background-color 0.2s;
+      text-decoration: none;
+      transition: background-color 0.2s, opacity 0.2s;
     }
 
-    .btn-copy:hover {
+    .btn-primary {
+      background-color: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover:not(:disabled) {
       background-color: var(--primary-hover);
     }
 
-    .btn-copy.copied {
+    .btn-secondary {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn.copied {
       background-color: var(--success);
+      color: white;
+    }
+
+    .btn:disabled,
+    .btn.disabled {
+      cursor: not-allowed;
+      opacity: 0.45;
+      pointer-events: none;
     }
   </style>
 </head>
@@ -191,66 +238,76 @@
       <h2>Datos del Evento</h2>
 
       <div class="form-group">
-        <label for="asunto">Etiqueta de Asunto (sin #)</label>
-        <input type="text" id="asunto" value="cvalacolectiva" placeholder="ej: cvalacolectiva">
+        <label for="destinatario">Enviar a</label>
+        <input type="text" id="destinatario" value="akatsukigranada@gmail.com" readonly>
       </div>
 
       <div class="form-group">
-        <label>Salas / Espacios</label>
-        <div class="checkbox-group" id="salasContainer">
-          <label class="checkbox-pill">
-            <input type="checkbox" value="sala-grande" checked> #sala-grande
+        <label for="asunto">Asunto</label>
+        <input type="text" id="asunto" value="#cvalacolectiva" readonly>
+      </div>
+
+      <div class="form-group">
+        <label>Sala / Espacio (elige una)</label>
+        <div class="radio-group" id="salasContainer">
+          <label class="radio-pill">
+            <input type="radio" name="sala" value="sala-grande" checked> #sala-grande
           </label>
-          <label class="checkbox-pill">
-            <input type="checkbox" value="taberna" checked> #taberna
+          <label class="radio-pill">
+            <input type="radio" name="sala" value="taberna"> #taberna
           </label>
-          <label class="checkbox-pill">
-            <input type="checkbox" value="recicreativa" checked> #recicreativa
+          <label class="radio-pill">
+            <input type="radio" name="sala" value="recicreativa"> #recicreativa
           </label>
         </div>
-        <input type="text" id="salaExtra" placeholder="Otra sala opcional (ej: patio)" style="margin-top: 0.4rem;">
+        <p class="hint">Solo puede reservarse una sala por correo.</p>
       </div>
 
       <div class="row-2">
         <div class="form-group">
           <label for="fechaInicio">Fecha Inicio</label>
-          <input type="date" id="fechaInicio" value="2027-01-16">
+          <input type="date" id="fechaInicio" required>
         </div>
         <div class="form-group">
           <label for="horaInicio">Hora Inicio</label>
-          <input type="time" id="horaInicio" value="10:30">
+          <input type="time" id="horaInicio" value="17:00" required>
         </div>
       </div>
 
       <div class="row-2">
         <div class="form-group">
           <label for="fechaFinal">Fecha Final</label>
-          <input type="date" id="fechaFinal" value="2027-01-16">
+          <input type="date" id="fechaFinal" required>
         </div>
         <div class="form-group">
           <label for="horaFinal">Hora Final</label>
-          <input type="time" id="horaFinal" value="13:00">
+          <input type="time" id="horaFinal" value="20:30" required>
         </div>
       </div>
 
       <div class="form-group">
-        <label for="titulo">Título del evento</label>
-        <input type="text" id="titulo" value="juegos de mesa" placeholder="Título para el calendario">
+        <label for="titulo">Título del evento en SOCIOS OFAG</label>
+        <input type="text" id="titulo" placeholder="ej: juegos de mesa" required>
       </div>
 
       <div class="form-group">
-        <label for="descripcion">Descripción</label>
-        <textarea id="descripcion" rows="3" placeholder="Detalles del evento...">Tarde de juegos de mesa para socios, con merienda.</textarea>
+        <label for="descripcion">Descripción para SOCIOS OFAG</label>
+        <textarea id="descripcion" rows="3" placeholder="Detalles del evento..." required></textarea>
+        <p class="hint">El título y la descripción marcados con $ no se copian en el calendario de CVA La Colectiva.</p>
       </div>
     </form>
 
     <div class="card">
-      <h2>Texto Tipado Generado</h2>
+      <h2>Cuerpo del correo</h2>
       <div class="output-box">
         <pre id="outputPreview"></pre>
-        <button type="button" class="btn-copy" id="copyBtn">
-          <span id="copyText">Copiar código</span>
-        </button>
+        <p class="validation" id="validationMessage" role="status"></p>
+        <div class="actions">
+          <a class="btn btn-primary disabled" id="mailBtn" href="#">Abrir correo</a>
+          <button type="button" class="btn btn-secondary" id="copyBtn" disabled>
+            <span id="copyText">Copiar cuerpo</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -258,54 +315,89 @@
   <script>
     const form = document.getElementById('eventForm');
     const outputPreview = document.getElementById('outputPreview');
+    const validationMessage = document.getElementById('validationMessage');
     const copyBtn = document.getElementById('copyBtn');
     const copyText = document.getElementById('copyText');
+    const mailBtn = document.getElementById('mailBtn');
 
-    const sanitizeTag = (str) => str.trim().replace(/^[#$]+/, '');
+    const destinatario = 'akatsukigranada@gmail.com';
+    const asunto = '#cvalacolectiva';
 
-    function generateFormattedText() {
-      const asuntoRaw = sanitizeTag(document.getElementById('asunto').value);
-      const asunto = asuntoRaw ? `#${asuntoRaw}` : '';
+    function localDateValue(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
 
-      const checkedSalas = Array.from(document.querySelectorAll('#salasContainer input:checked'))
-        .map(cb => `#${sanitizeTag(cb.value)}`);
+    function setDefaultDates() {
+      const today = localDateValue(new Date());
+      document.getElementById('fechaInicio').value = today;
+      document.getElementById('fechaFinal').value = today;
+    }
 
-      const salaExtraRaw = document.getElementById('salaExtra').value;
-      if (salaExtraRaw.trim()) {
-        const extras = salaExtraRaw.split(',')
-          .map(s => sanitizeTag(s))
-          .filter(Boolean)
-          .map(s => `#${s}`);
-        checkedSalas.push(...extras);
+    function getValues() {
+      return {
+        sala: document.querySelector('input[name="sala"]:checked')?.value || '',
+        fechaInicio: document.getElementById('fechaInicio').value,
+        horaInicio: document.getElementById('horaInicio').value,
+        fechaFinal: document.getElementById('fechaFinal').value,
+        horaFinal: document.getElementById('horaFinal').value,
+        titulo: document.getElementById('titulo').value.trim(),
+        descripcion: document.getElementById('descripcion').value.trim()
+      };
+    }
+
+    function validate(values) {
+      const errors = [];
+
+      if (!values.sala) errors.push('elige una sala');
+      if (!values.fechaInicio || !values.horaInicio) errors.push('completa la fecha y hora de inicio');
+      if (!values.fechaFinal || !values.horaFinal) errors.push('completa la fecha y hora final');
+      if (!values.titulo) errors.push('escribe el título para SOCIOS OFAG');
+      if (!values.descripcion) errors.push('escribe la descripción para SOCIOS OFAG');
+
+      if (values.fechaInicio && values.horaInicio && values.fechaFinal && values.horaFinal) {
+        const start = new Date(`${values.fechaInicio}T${values.horaInicio}:00`);
+        const end = new Date(`${values.fechaFinal}T${values.horaFinal}:00`);
+        if (!(end > start)) errors.push('la fecha y hora final deben ser posteriores a las de inicio');
       }
 
-      const salasLine = checkedSalas.join(' | ');
+      return errors;
+    }
 
-      const fechaInicio = document.getElementById('fechaInicio').value;
-      const horaInicio = document.getElementById('horaInicio').value;
-      const fechaFinal = document.getElementById('fechaFinal').value;
-      const horaFinal = document.getElementById('horaFinal').value;
-      const titulo = document.getElementById('titulo').value.trim();
-      const descripcion = document.getElementById('descripcion').value.trim();
+    function generateFormattedText() {
+      const values = getValues();
+      const errors = validate(values);
 
-      const result = [
-        `ASUNTO CON LA ETIQUETA: ${asunto}`,
+      const body = [
+        `#${values.sala}`,
         ``,
-        `Cuerpo del mensaje:`,
-        salasLine,
+        `#fecha-inicio: ${values.fechaInicio}`,
+        `#hora-inicio: ${values.horaInicio}`,
         ``,
-        `#fecha-inicio: ${fechaInicio}`,
-        `#hora-inicio: ${horaInicio}`,
+        `#fecha-final: ${values.fechaFinal}`,
+        `#hora-final: ${values.horaFinal}`,
         ``,
-        `#fecha-final: ${fechaFinal}`,
-        `#hora-final: ${horaFinal}`,
+        `$titulo-evento-calendario-socios: ${values.titulo}`,
         ``,
-        `$titulo-evento-calendario-socios: ${titulo} `,
-        ``,
-        `$descripcion:${descripcion} `
+        `$descripcion:${values.descripcion}`
       ].join('\n');
 
-      outputPreview.textContent = result;
+      outputPreview.textContent = body;
+
+      const isValid = errors.length === 0;
+      validationMessage.textContent = isValid
+        ? 'Listo para enviar.'
+        : `Antes de enviar: ${errors.join('; ')}.`;
+      validationMessage.classList.toggle('ok', isValid);
+
+      copyBtn.disabled = !isValid;
+      mailBtn.classList.toggle('disabled', !isValid);
+      mailBtn.setAttribute('aria-disabled', String(!isValid));
+      mailBtn.href = isValid
+        ? `mailto:${destinatario}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(body)}`
+        : '#';
     }
 
     form.addEventListener('input', generateFormattedText);
@@ -314,20 +406,15 @@
       const fechaFinalInput = document.getElementById('fechaFinal');
       if (!fechaFinalInput.value || fechaFinalInput.value < e.target.value) {
         fechaFinalInput.value = e.target.value;
-        generateFormattedText();
       }
+      generateFormattedText();
     });
 
     copyBtn.addEventListener('click', async () => {
+      if (copyBtn.disabled) return;
+
       try {
         await navigator.clipboard.writeText(outputPreview.textContent);
-        copyBtn.classList.add('copied');
-        copyText.textContent = '¡Copiado al portapapeles!';
-        
-        setTimeout(() => {
-          copyBtn.classList.remove('copied');
-          copyText.textContent = 'Copiar código';
-        }, 2000);
       } catch (err) {
         const textarea = document.createElement('textarea');
         textarea.value = outputPreview.textContent;
@@ -335,16 +422,18 @@
         textarea.select();
         document.execCommand('copy');
         document.body.removeChild(textarea);
-        
-        copyBtn.classList.add('copied');
-        copyText.textContent = '¡Copiado!';
-        setTimeout(() => {
-          copyBtn.classList.remove('copied');
-          copyText.textContent = 'Copiar código';
-        }, 2000);
       }
+
+      copyBtn.classList.add('copied');
+      copyText.textContent = '¡Copiado!';
+
+      setTimeout(() => {
+        copyBtn.classList.remove('copied');
+        copyText.textContent = 'Copiar cuerpo';
+      }, 2000);
     });
 
+    setDefaultDates();
     generateFormattedText();
   </script>
 </body>
